@@ -18,6 +18,22 @@
 `compose.yaml` 里的 `image:` tag 与本仓 tag 对齐，便于反查「这个镜像跑的是哪份定义」。
 镜像自身的版本跟随上游：`ai-memory:<template 版本>`、`ai-memory-web:<web 版本>`。
 
+## [Unreleased]
+
+> 主题：**部署默认值先关门**。Compose 默认只绑本机、不再内置 `admin / password`，首次启动须经 `.env` 提供登录凭据。
+
+### Security
+
+- 移除 `admin / password` 默认口令。`compose.yaml` 改为从环境变量读取 `AI_MEMORY_WEB_USER` / `AI_MEMORY_WEB_PASSWORD_HASH`（推荐）或 `AI_MEMORY_WEB_PASSWORD`；`Dockerfile.web` 不再把默认账号写进镜像 ENV。
+- 控制台宿主端口默认绑定 `127.0.0.1`（环境变量 `AI_MEMORY_WEB_BIND` 可覆盖）。局域网访问需显式设为 `0.0.0.0` 并配置防火墙；远程访问应使用 VPN 或 TLS 入口。
+- `.env` 与 `.env.*` 加入 `.gitignore`（保留 `.env.example`），避免部署凭据误提交。
+
+### Upgrade
+
+- 已初始化的 `am-conf` 卷保留原有用户和口令；已有用户表不会被环境变量重置。升级后启动仍需在 `.env` 提供登录凭据（无登录配置时，容器内 Web 服务监听非回环地址会拒绝启动）。
+- 原先通过局域网访问的用户需显式设置 `AI_MEMORY_WEB_BIND=0.0.0.0` 并确认防火墙规则。
+- 不需重建 `vault`、`state` 或 `am-conf` 卷；镜像内容与上游版本不变，本版只调整部署默认值与说明。
+
 ## [1.2.1] - 2026-11-08
 
 > 主题：**镜像跟随上游 3.4.0**。上游把 `security` / `clearance` 从「人工填」改成「写入时自动

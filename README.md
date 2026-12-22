@@ -13,26 +13,38 @@ Python 业务代码在子模块 `template/` 里，克隆时加 `--recurse-submod
 
 ## 两条命令起全套
 
-只想跑、不改代码的话**不需要 clone** —— 镜像在公开的 GHCR 上，compose 会自己拉：
+只想跑、不改代码的话**不需要 clone** —— 镜像在公开的 GHCR 上，compose 会自己拉。
+**首次启动前必须提供一组控制台登录凭据**（无默认口令）：
 
 ```bash
 mkdir ai-memory && cd ai-memory
 curl -O https://raw.githubusercontent.com/dpkg-s/ai-memory-docker/master/compose.yaml
+curl -O https://raw.githubusercontent.com/dpkg-s/ai-memory-docker/master/.env.example
+cp .env.example .env
+docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.13.0 python make_password.py
+# 把输出的 AI_MEMORY_WEB_USER 和 AI_MEMORY_WEB_PASSWORD_HASH 填进 .env
 docker compose up -d
 ```
+
+默认口令已移除。控制台宿主端口默认只绑定 `127.0.0.1`；需要从局域网其他设备访问时，
+在 `.env` 里把 `AI_MEMORY_WEB_BIND` 明确设为 `0.0.0.0`，并用宿主机防火墙限制来源。
+跨网络访问应使用 VPN 或带 TLS 的入口。不要把 `.env` 提交到仓库。
 
 镜像同时提供 `linux/amd64` 与 `linux/arm64`，compose 按当前机器自动选，不用手动指定。
 
 | 服务 | 地址 | 说明 |
 | --- | --- | --- |
 | MCP 服务端 | <http://127.0.0.1:8700/mcp> | Streamable HTTP，26 个工具 |
-| Web 控制台 | <http://127.0.0.1:8811> | 首次登录 `admin` / `password`，进去第一件事改口令 |
+| Web 控制台 | <http://127.0.0.1:8811> | 首次启动前须在 `.env` 设置登录用户与口令哈希；默认只绑定本机 |
 
 ### 想改代码：clone 后自己构建
 
 ```bash
 git clone --recurse-submodules https://github.com/dpkg-s/ai-memory-docker.git
 cd ai-memory-docker
+cp .env.example .env
+python template/web-console/make_password.py
+# 把输出的 AI_MEMORY_WEB_USER 和 AI_MEMORY_WEB_PASSWORD_HASH 填进 .env
 docker compose up -d --build
 ```
 
@@ -59,8 +71,7 @@ docker compose up -d --build ai-memory-web    # 只起控制台（需 MCP 已在
 docker compose down        # 具名卷 vault / state / am-conf 保留
 ```
 
-> 首次登录账号的「种子而非配置」语义、`docker inspect` 能看到明文口令的警告，
-> 见下文 [首次登录的初始账号](#首次登录的初始账号)。
+> 管理员账号的初始化语义与凭据保护说明见下文 [首次登录的管理员账号](#首次登录的管理员账号)。
 
 ### 没有构建环境：一个镜像包就够
 
@@ -151,19 +162,20 @@ docker compose up -d --no-build
 | `ai-memory:<template 版本>` | `Dockerfile` | 8700（`/mcp`） | 只要 `template/*.py`，**不需要** web-console |
 | `ai-memory-web:<web 版本>` | `Dockerfile.web` | 8811 | 只要 `template/web-console/` |
 
-### 首次登录的初始账号
+### 首次登录的管理员账号
 
-| 用户名 | 口令 |
-| --- | --- |
-| `admin` | `password` |
+没有默认账号口令。启动前在 `.env` 设置 `AI_MEMORY_WEB_USER` 和
+`AI_MEMORY_WEB_PASSWORD_HASH`；推荐用 `python template/web-console/make_password.py`
+交互生成哈希（不 clone 时可用
+`docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.13.0 python make_password.py`）。
+也可以使用 `AI_MEMORY_WEB_PASSWORD` 明文变量，但它会出现在容器环境中（例如
+`docker inspect`），安全性较低。
 
-打开 <http://127.0.0.1:8811> 直接用它进，进去**第一件事是改口令**（「访问控制」页）。
-
-> 🔴 **这是「首次启动的种子」，不是常驻配置。**
-> 控制台只在 `/config/users.json` 为空时用它建初始管理员，落盘的是 scrypt 哈希，
-> 磁盘上没有明文。一旦改过口令，`AI_MEMORY_WEB_USER/PASSWORD` 环境变量就再也不起作用
-> —— 刻意的，否则每次重启都会把口令打回默认值。改不了就删掉 `am-conf` 卷重来。
-> 口令以 ENV 形式进镜像层，`docker inspect` 能看到明文，别当保险箱。
+这组环境变量在 `/config/users.json` 为空时建立初始管理员（落盘为 scrypt 哈希，
+磁盘上没有明文）。已有用户表会保留原有账号和口令，不会被环境变量重置；一旦改过口令，
+`AI_MEMORY_WEB_USER/PASSWORD` 环境变量就再也不起作用 —— 刻意的，否则每次重启都会把
+口令打回默认值。改不了就删掉 `am-conf` 卷重来。`.env` 已加入 `.gitignore`，
+但仍应妥善保护部署目录和备份。
 
 ## 镜像的行为约定
 
@@ -189,7 +201,8 @@ docker compose up -d --no-build
 ### Web 控制台
 
 - `/config` 是唯一需要写权限的目录（`config.json` / `users.json` / `tokens.json`），声明为卷。
-- 初始账号的「只是种子」语义见上一节。
+- **无默认口令**：部署必须显式提供账号与口令哈希或口令；用户表已有账号时不会被覆盖。
+- **Web 控制台默认宿主端口只绑 `127.0.0.1`**；局域网访问需显式设置 `AI_MEMORY_WEB_BIND` 并配置防火墙。
 - 探活打 `/api/session`，**不是** `/api/health`：开启登录后后者要 401，容器会被反复判死。
 - **容器间用服务名互访**：compose 里控制台的 `AI_MEMORY_WEB_MCP` 指向
   `http://ai-memory:8700/mcp`，走内部网络，不绕宿主机回环 —— 也因此不需要
