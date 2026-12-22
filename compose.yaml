@@ -100,20 +100,6 @@ services:
       AI_MEMORY_WEB_PASSWORD_HASH: "${AI_MEMORY_WEB_PASSWORD_HASH:-}"
       # 会话寿命（秒），默认 12 小时
       # AI_MEMORY_WEB_SESSION_TTL: "604800"
-
-    volumes:
-      # config.json / users.json / tokens.json 都落在这里，别丢
-      - am-conf:/config
-      # 要读 vault（索引、笔记预览、阈值写入）时再打开，默认只读挂载
-      # - vault:/vault:ro
-      # FNS 同步事件（2026-11-05，控制台「日志」页的右栏）。
-      # 写者是 fns-sync 容器（它把事件追加到 /state/sync-events.jsonl），
-      # 控制台**只读**同一卷 —— 两个写者会让「谁是最后一行」不可知。
-      # 未启用 fns profile 时这一卷是空的，界面显示「FNS 事件源未接入」，
-      # 访问日志不受影响（不是错误）。
-      - fns-state:/fns-state:ro
-
-    environment:
       # FNS 同步事件文件（只读挂载点的绝对路径）。
       # 与 fns-sync 的 state_file(/state/state.json) 同目录，故文件名固定。
       AI_MEMORY_WEB_FNS_LOG: /fns-state/sync-events.jsonl
@@ -128,6 +114,18 @@ services:
       # AI_MEMORY_WEB_AUDIT: 附件/日志/audit.jsonl
       # 启用上一行时，把 /vault 以**可写**方式挂进来（默认那份是只读）：
       #   - vault:/vault:z
+
+    volumes:
+      # config.json / users.json / tokens.json 都落在这里，别丢
+      - am-conf:/config
+      # 要读 vault（索引、笔记预览、阈值写入）时再打开，默认只读挂载
+      # - vault:/vault:ro
+      # FNS 同步事件（2026-11-05，控制台「日志」页的右栏）。
+      # 写者是 fns-sync 容器（它把事件追加到 /state/sync-events.jsonl），
+      # 控制台**只读**同一卷 —— 两个写者会让「谁是最后一行」不可知。
+      # 未启用 fns profile 时这一卷是空的，界面显示「FNS 事件源未接入」，
+      # 访问日志不受影响（不是错误）。
+      - fns-state:/fns-state:ro
 
   # ---------------------------------------------------------------------------
   # FNS 同步客户端（可选，默认不启动）
