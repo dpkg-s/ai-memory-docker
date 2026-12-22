@@ -43,6 +43,13 @@ services:
       # 2026-11-11 起在此显式设 auto，让「自动目录」在部署侧成立（不依赖各客户端自律）。
       # 只作用于**新建**条目；已存在标题的更新绝不搬运（存量需一次性手工归位）。
       AI_MEMORY_DIR_POLICY: auto
+      # 入库审核模式（环境变量 AI_MEMORY_REVIEW_MODE）：off / auto / all。
+      # 本 compose 默认 auto —— 自动规则引擎为主，人工只兜底例外：
+      #   · 格式类问题先自动修复再重审；
+      #   · 规则命中（空壳、死链/悬空双链、占位符、缺字段等）直接拒绝，并把原因返回给调用方 AI；
+      #   · 只有需人工判断的才进入审核队列（控制台「审核」页）。
+      # 代码默认 off（不改变已有脚本行为），部署侧显式开启；需要时可在 .env 覆盖为 off / all。
+      AI_MEMORY_REVIEW_MODE: ${AI_MEMORY_REVIEW_MODE:-auto}
       # 索引 db + 指标 json 的落点。不设则回落到源码目录（即镜像层 /app），
       # 容器一重建就没了 —— 索引能重建，指标趋势不能。
       AI_MEMORY_STATE_DIR: /state

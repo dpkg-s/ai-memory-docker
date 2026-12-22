@@ -22,6 +22,11 @@
 
 > 主题：**部署默认值先关门**。Compose 默认只绑本机、不再内置 `admin / password`，首次启动须经 `.env` 提供登录凭据。
 
+### Added
+
+- **compose 默认开启入库审核 `auto` 档**：`ai-memory` 服务新增 `AI_MEMORY_REVIEW_MODE`（默认 `auto`，可由 `.env` 覆盖为 `off` / `all`）。写入先经自动规则审核：格式类问题自动修复后重审，规则命中直接拒绝并把原因返回给调用方 AI，仅需人工判断的才进审核队列；控制台同时新增「审核」页与新待审弹窗提醒。
+- **子模块指针跟进上游**：`template` → `06540ff`（3.5.0 + 审核 auto 档、`tidy_engine` 叶子模块、双链/字段一致性检查；含 web-console 指针 `9b45f4b` 审核页）。用本仓构建时需 `docker compose up -d --build` 重建镜像才会带上新代码。
+
 ### Security
 
 - 移除 `admin / password` 默认口令。`compose.yaml` 改为从环境变量读取 `AI_MEMORY_WEB_USER` / `AI_MEMORY_WEB_PASSWORD_HASH`（推荐）或 `AI_MEMORY_WEB_PASSWORD`；`Dockerfile.web` 不再把默认账号写进镜像 ENV。
