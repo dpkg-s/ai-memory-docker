@@ -19,7 +19,7 @@ services:
   ai-memory:
     # 镜像来自公开的 GHCR —— 没有源码也能直接 `docker compose up -d`（会先拉这个）。
     # tag 与本仓版本对齐；升级 = 移 submodule 指针 + 改这里 + 重新 build（或等上游发布）。
-    image: ghcr.io/dpkg-s/ai-memory:3.4.0
+    image: ghcr.io/dpkg-s/ai-memory:3.6.0
     # missing：本地没有才拉。手工 `docker load` 过离线包的用户不会被重复拉一次；
     # 改代码想重建则显式 `docker compose up -d --build`（build 段仍在，见下）。
     pull_policy: missing
@@ -78,7 +78,7 @@ services:
   # ---------------------------------------------------------------------------
   ai-memory-web:
     # 同上：公开镜像，无源码可直接 up；本仓改前端才需要 --build。
-    image: ghcr.io/dpkg-s/ai-memory-web:1.13.0
+    image: ghcr.io/dpkg-s/ai-memory-web:1.14.0
     pull_policy: missing
     build:
       # 上下文仍是本仓根：控制台代码在 template/web-console/（二级 submodule）

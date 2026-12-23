@@ -21,7 +21,7 @@ mkdir ai-memory && cd ai-memory
 curl -O https://raw.githubusercontent.com/dpkg-s/ai-memory-docker/master/compose.yaml
 curl -O https://raw.githubusercontent.com/dpkg-s/ai-memory-docker/master/.env.example
 cp .env.example .env
-docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.13.0 python make_password.py
+docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.14.0 python make_password.py
 # 把输出的 AI_MEMORY_WEB_USER 和 AI_MEMORY_WEB_PASSWORD_HASH 填进 .env
 docker compose up -d
 ```
@@ -167,7 +167,7 @@ docker compose up -d --no-build
 没有默认账号口令。启动前在 `.env` 设置 `AI_MEMORY_WEB_USER` 和
 `AI_MEMORY_WEB_PASSWORD_HASH`；推荐用 `python template/web-console/make_password.py`
 交互生成哈希（不 clone 时可用
-`docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.13.0 python make_password.py`）。
+`docker run --rm -it ghcr.io/dpkg-s/ai-memory-web:1.14.0 python make_password.py`）。
 也可以使用 `AI_MEMORY_WEB_PASSWORD` 明文变量，但它会出现在容器环境中（例如
 `docker inspect`），安全性较低。
 

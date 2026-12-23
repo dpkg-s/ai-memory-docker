@@ -18,14 +18,14 @@
 `compose.yaml` 里的 `image:` tag 与本仓 tag 对齐，便于反查「这个镜像跑的是哪份定义」。
 镜像自身的版本跟随上游：`ai-memory:<template 版本>`、`ai-memory-web:<web 版本>`。
 
-## [Unreleased]
+## [1.3.0] - 2026-12-23
 
-> 主题：**部署默认值先关门**。Compose 默认只绑本机、不再内置 `admin / password`，首次启动须经 `.env` 提供登录凭据。
+> 主题：**部署默认值先关门**。镜像跟随上游 **3.6.0 / 1.14.0**；compose 默认开启入库审核 `auto` 档；首次启动必须经 `.env` 提供控制台登录凭据，控制台宿主端口默认只绑定 `127.0.0.1`。
 
 ### Added
 
-- **compose 默认开启入库审核 `auto` 档**：`ai-memory` 服务新增 `AI_MEMORY_REVIEW_MODE`（默认 `auto`，可由 `.env` 覆盖为 `off` / `all`）。写入先经自动规则审核：格式类问题自动修复后重审，规则命中直接拒绝并把原因返回给调用方 AI，仅需人工判断的才进审核队列；控制台同时新增「审核」页与新待审弹窗提醒。
-- **子模块指针跟进上游**：`template` → `06540ff`（3.5.0 + 审核 auto 档、`tidy_engine` 叶子模块、双链/字段一致性检查；含 web-console 指针 `9b45f4b` 审核页）。用本仓构建时需 `docker compose up -d --build` 重建镜像才会带上新代码。
+- **compose 默认开启入库审核 `auto` 档**：`ai-memory` 服务新增 `AI_MEMORY_REVIEW_MODE`（默认 `auto`，可由 `.env` 覆盖为 `off` / `all`）。写入先经自动规则审核，需要判断的例外进入审核队列；控制台同时提供独立「审核」页与待审弹窗提醒。
+- **子模块与镜像 tag 跟随上游**：`template/` → [v3.6.0](https://github.com/dpkg-s/ai-memory-template/releases/tag/v3.6.0)（其中 `web-console/` → [v1.14.0](https://github.com/dpkg-s/ai-memory-web/releases/tag/v1.14.0)）；`compose.yaml` 的 `image:` 相应改为 `ai-memory:3.6.0` 与 `ai-memory-web:1.14.0`。用本仓构建时需 `docker compose up -d --build` 重建镜像才会带上新代码。
 
 ### Security
 
@@ -37,7 +37,7 @@
 
 - 已初始化的 `am-conf` 卷保留原有用户和口令；已有用户表不会被环境变量重置。升级后启动仍需在 `.env` 提供登录凭据（无登录配置时，容器内 Web 服务监听非回环地址会拒绝启动）。
 - 原先通过局域网访问的用户需显式设置 `AI_MEMORY_WEB_BIND=0.0.0.0` 并确认防火墙规则。
-- 不需重建 `vault`、`state` 或 `am-conf` 卷；镜像内容与上游版本不变，本版只调整部署默认值与说明。
+- 三个数据卷（`vault` / `state` / `am-conf`）结构不变，无需迁移；需重建 / 拉取对应新镜像 tag。
 
 ## [1.2.1] - 2026-11-08
 
