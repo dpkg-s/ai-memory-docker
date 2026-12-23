@@ -15,7 +15,7 @@ docker compose --profile fns up -d --build
 上游没有发布官方镜像。如果只给一句「image: 填你的 fns-sync 客户端镜像」，接 FNS 的人会直接卡死 ——
 所以本仓把**源码（`src/`，go-fast-note-sync 上游快照）+ 构建文件**一起带上，不需要任何外部镜像。
 
-源码约 750 KB，构建需要联网拉 Go 依赖（Dockerfile 里 GOPROXY 默认走 goproxy.cn）。
+随仓只保留构建与运行所需源码（上游测试与部署示例已裁去，减少仓内碎文件）；构建需要联网拉 Go 依赖（Dockerfile 里 GOPROXY 默认走 goproxy.cn）。
 
 ## 文件
 
@@ -24,7 +24,7 @@ docker compose --profile fns up -d --build
 | `Dockerfile` | 两阶段构建：golang 编译静态二进制 → alpine 运行，uid/gid 固定 10001 |
 | `entrypoint.sh` | 启动前向控制台拉配置（拿不到回退模板）；运行期比对 sha，变了就退出重载 |
 | `config.yaml.example` | 兜底配置模板，已 COPY 进镜像的 `/config/config.yaml` |
-| `src/` | go-fast-note-sync 上游源码快照（离线可构建） |
+| `src/` | go-fast-note-sync 上游源码快照（仅保留构建所需，已裁去上游测试与 deploy 示例；离线可构建） |
 
 ## 配置的三条路径
 
