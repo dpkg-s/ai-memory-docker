@@ -1,7 +1,7 @@
 # 构建上下文 = 本仓根（见 compose.yaml 的 build.context: .）。
 #
 # 两个镜像需要的东西不同：
-#   MCP 服务端（Dockerfile）      → template/requirements.txt + template/*.py
+#   MCP 服务端（Dockerfile）      → template/requirements.txt + template/src/*.py
 #   Web 控制台（Dockerfile.web）  → template/web-console/ 整棵子树
 # 其余一律挡掉，让上下文体积与变化面都可预期 —— 上下文里每多一个会变动的文件，
 # 镜像层缓存就越容易失效。
@@ -19,7 +19,8 @@ compose.yaml
 # ⚠️ 这里的 `template/*` 必须写**目录内的通配**而不是 `template/`：父目录整体被
 #    排除后，后面的 `!template/*.py` 例外规则不再生效，COPY 会报找不到文件。
 template/*
-!template/*.py
+!template/src/
+!template/src/*.py
 !template/requirements.txt
 # 控制台整棵子树（二级 submodule）。目录本身必须先被放行，其内容才会被遍历到。
 !template/web-console/
