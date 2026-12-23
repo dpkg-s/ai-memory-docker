@@ -34,9 +34,9 @@ WORKDIR /app
 COPY template/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 运行时模块 = template 仓根目录的 *.py（server.py + 叶子模块 + HTTP 传输层与入口）。
+# 运行时模块 = template 仓 src/ 下的 *.py（server.py + 叶子模块 + HTTP 传输层与入口）。
 # 刻意用通配而非逐项列举：template 里已有显式清单，不再复制第二份，新增模块无需改本文件。
-COPY template/*.py ./
+COPY template/src/*.py ./
 
 # 非 root 运行。/vault 是记忆库卷的挂载点，/state 是运行时状态（索引 db + 指标）的
 # 挂载点。

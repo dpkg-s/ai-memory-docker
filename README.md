@@ -159,7 +159,7 @@ docker compose up -d --no-build
 
 | 镜像 | 构建文件 | 端口 | 内容 |
 | --- | --- | --- | --- |
-| `ai-memory:<template 版本>` | `Dockerfile` | 8700（`/mcp`） | 只要 `template/*.py`，**不需要** web-console |
+| `ai-memory:<template 版本>` | `Dockerfile` | 8700（`/mcp`） | 只要 `template/src/*.py`，**不需要** web-console |
 | `ai-memory-web:<web 版本>` | `Dockerfile.web` | 8811 | 只要 `template/web-console/` |
 
 ### 首次登录的管理员账号
