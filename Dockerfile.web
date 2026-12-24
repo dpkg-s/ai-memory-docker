@@ -41,7 +41,7 @@ FROM python:3.13-slim
 LABEL org.opencontainers.image.title="ai-memory-web" \
       org.opencontainers.image.description="ai-memory Web 控制台（调试台 + 配置面 + 访问控制）" \
       org.opencontainers.image.source="https://github.com/dpkg-s/ai-memory-docker" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="LicenseRef-MITNC-NC-1.0"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

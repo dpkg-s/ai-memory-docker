@@ -7,7 +7,7 @@ Python 业务代码在子模块 `template/` 里，克隆时加 `--recurse-submod
 
 [![Release](https://img.shields.io/github/v/release/dpkg-s/ai-memory-docker?label=release&color=blue)](https://github.com/dpkg-s/ai-memory-docker/releases/latest)
 [![Docker](https://img.shields.io/badge/docker-compose%20up%20--build-2496ED)](https://docs.docker.com/compose/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-NC-1.0](https://img.shields.io/badge/License-MITNC--NC--1.0-orange.svg)](LICENSE)
 
 ---
 
@@ -376,4 +376,6 @@ docker compose up -d --build
 
 ## 许可
 
-[MIT](LICENSE)
+[**MITNC-NC-1.0**（MIT + NO CLAUDE + NonCommercial）](LICENSE) © 2026 dpkg-s
+
+仅限**非商业用途**（个人、学术研究、教学、非营利组织）；禁止售卖、企业内部业务使用，以及用于商业 AI 训练/评测。同时排除 Anthropic 及其关联方与 Claude 等产品使用本作品。本许可不是 OSI 认证的开源许可证，属于源码可用（source-available）许可。
